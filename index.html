@@ -1,6 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio</title><meta name="description" content="Academic and professional portfolio"><link rel="stylesheet" href="assets/style.css"></head><body>
-<header class="nav"><div class="wrap"><b id="brand">Portfolio</b><nav><a href="#about">About</a><a href="#projects">Projects</a><a href="#certificates">Certificates</a><a href="#competitions">Competitions</a><a href="#learning">Learning</a><a href="#stories">Stories</a></nav></div></header>
-<main><div class="hero"><div class="wrap" id="hero"></div></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio</title><meta name="description" content="Academic and professional portfolio">
+<script>try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<div id="prog"></div>
+<header class="nav"><div class="wrap"><a class="brand" href="#top" id="brand">Portfolio</a><nav id="links"><a href="#about">About</a><a href="#projects">Projects</a><a href="#certificates">Certificates</a><a href="#competitions">Competitions</a><a href="#learning">Learning</a><a href="#stories">Stories</a><button class="alt sm" id="theme" aria-label="Switch light or dark theme">◐</button></nav></div></header>
+<main id="top"><div class="hero"><canvas id="cv" aria-hidden="true"></canvas><div class="wrap" id="hero"></div></div>
 <section id="about"></section><section id="projects"></section><section id="certificates"></section><section id="competitions"></section><section id="learning"></section><section id="stories"></section></main>
 <footer id="foot"></footer>
 <dialog id="dlg"><div id="dbody" class="story"></div><p><button class="alt" onclick="document.getElementById('dlg').close()">Close</button></p></dialog>
