@@ -55,6 +55,16 @@
       "notes": "Digital Electronics is a branch of electronics that deals with digital signals representing information in binary form (0 and 1). It operates using two logic levels: Logic HIGH (1) and Logic LOW (0).\n\nDigital electronics is based on logic gates such as AND, OR, NOT, NAND, NOR, XOR, and XNOR. These gates are the fundamental building blocks of digital circuits. The major components of digital electronics include combinational circuits (adders, subtractors, multiplexers, and decoders) and sequential circuits (flip-flops, registers, and counters).\n\nApplications: Digital electronics is widely used in computers, calculators, microprocessors, mobile phones, communication systems, robotics, and industrial automation.\n\nIn conclusion, digital electronics is the foundation of modern computing and digital technology.",
       "link": "https://drive.google.com/file/d/14VBP_Vq5kr8VjW6D9_LCIPUluJ5LkKqE/view?usp=sharing",
       "image": "images/studies-1796307491956-0.jpg"
+    },
+    {
+      "course": "Control System Engineering",
+      "code": "",
+      "semester": "3rd Year, 1st Semester",
+      "date": "",
+      "topics": "",
+      "notes": "Control Systems is a branch of engineering that deals with the control and regulation of the behavior of dynamic systems. It uses mathematical models and control techniques to maintain a desired output by controlling the input of a system.\n\nA control system generally consists of input, controller, plant (system), and output. There are two main types of control systems: Open-Loop Control System and Closed-Loop Control System.\n- Open-Loop Control System: The output does not affect the control action. Example: Electric toaster.\n- Closed-Loop Control System: The output is continuously monitored using feedback to minimize the error. Example: Automatic temperature control system.\nImportant components and concepts include sensors, actuators, controllers, transfer functions, stability, and feedback.\n\nApplications: Control systems are widely used in industrial automation, robotics, aircraft, electric motor control, power systems, and automatic temperature regulation.\n\nIn conclusion, control systems play an essential role in modern engineering by ensuring the stability, accuracy, and efficient operation of dynamic systems.",
+      "link": "https://drive.google.com/file/d/1U1vo4jb9MnHtz3in0iyLXW2HtQnpRf6F/view?usp=drive_link",
+      "image": "images/studies-1796307789403-0.jpg"
     }
   ]
 }
