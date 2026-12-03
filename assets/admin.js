@@ -11,6 +11,22 @@ learning:{label:"Learning",f:[["topic","Topic"],["progress","Progress (0–100)"
 stories:{label:"Stories & Opinions",f:[["title","Title"],["category","Category","c"],["date","Date","d"],["body","Write here (blank line = new paragraph)","T"]]}};
 let D,tab="profile",edit=null;
 const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+const GH=()=>{try{return JSON.parse(localStorage.gh_cfg||"{}")}catch{return{}}};
+const guess=()=>{const o=location.hostname.split(".")[0],p=location.pathname.split("/")[1];return{owner:o,repo:p&&!p.includes(".")?p:o+".github.io",branch:"main"}};
+async function publish(){
+ if(tab=="publish"&&$("#f"))localStorage.gh_cfg=JSON.stringify(Object.fromEntries(new FormData($("#f"))));
+ save();const c={...guess(),...GH()};
+ if(!c.token)return alert("Add your GitHub access token in the Publish tab first.");
+ const api=`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/content.json`,h={Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"};
+ try{
+  const r=await fetch(api+"?ref="+encodeURIComponent(c.branch),{headers:h,cache:"no-store"});
+  if(!r.ok&&r.status!=404)throw new Error("Could not read the repository ("+r.status+"). Check the username, repository, branch and token.");
+  const sha=r.ok?(await r.json()).sha:undefined;
+  const w=await fetch(api,{method:"PUT",headers:h,body:JSON.stringify({message:"Update content from admin panel",content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,2)))),branch:c.branch,sha})});
+  if(!w.ok)throw new Error("Publish failed ("+w.status+"): "+((await w.json()).message||""));
+  alert("Published. Your site updates in about a minute.");
+ }catch(e){alert(e.message)}
+}
 function gate(){
  const g=$("#gate");
  if(!A.hash){
@@ -36,9 +52,12 @@ function input([k,l,t],v){const val=esc(v??"");
  :`<input name="${k}" value="${val}" type="${t=="d"?"date":t=="n"?"number":"text"}"${t=="n"?' min="0" max="100"':""}>`;
  return `<label>${esc(l)}</label>${el}`}
 function view(){
- const tabs=[["profile","Profile"],...Object.entries(SCHEMA).map(([k,v])=>[k,v.label])];
+ const tabs=[["profile","Profile"],...Object.entries(SCHEMA).map(([k,v])=>[k,v.label]),["publish","Publish"]];
  let h=`<div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${k==tab?"on":""}">${l}</button>`).join("")}</div>`;
- if(tab=="profile"||edit!==null){
+ if(tab=="publish"){
+  const c={...guess(),...GH()};
+  h+=`<p class="meta">One-time setup: on GitHub open Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Choose this repository only, set Contents to Read and write, set an expiry, then paste the token below. It is saved only in this browser, never in your repository.</p><form id="f">${[["owner","GitHub username"],["repo","Repository name"],["branch","Branch"]].map(x=>input(x,c[x[0]])).join("")}<label>Access token</label><input name="token" type="password" value="${esc(c.token||"")}" autocomplete="off"><p><button>Save settings</button> <button type="button" class="alt" data-act="publish">Publish now</button> <button type="button" class="alt" data-act="notoken">Remove saved token</button></p></form>`;
+ }else if(tab=="profile"||edit!==null){
   const P=tab=="profile",f=P?PROFILE:SCHEMA[tab].f,o=P?D.profile:(edit>=0?D[tab][edit]:{});
   h+=`<form id="f">${f.map(x=>input(x,o[x[0]])).join("")}<p><button>Save</button> ${P?"":'<button type="button" class="alt" data-cancel>Cancel</button>'}</p></form>`;
  }else{
@@ -48,6 +67,7 @@ function view(){
 }
 document.addEventListener("submit",e=>{if(e.target.id!="f")return;e.preventDefault();
  const o=Object.fromEntries(new FormData(e.target));if("progress"in o)o.progress=Math.max(0,Math.min(100,+o.progress||0));
+ if(tab=="publish"){localStorage.gh_cfg=JSON.stringify(o);alert("Publish settings saved.");return}
  if(tab=="profile")D.profile=o;else if(edit>=0)D[tab][edit]=o;else D[tab].push(o);
  edit=null;save();view();alert("Saved to draft. Download content.json to publish.")});
 document.addEventListener("click",e=>{const t=e.target.dataset;
@@ -58,6 +78,8 @@ document.addEventListener("click",e=>{const t=e.target.dataset;
  else if(t.act=="import")$("#file").click();
  else if(t.act=="preview")window.open("index.html?preview=1");
  else if(t.act=="discard"&&confirm("Discard the draft and reload the published content?")){localStorage.removeItem(KEY);start()}
+ else if(t.act=="publish")publish();
+ else if(t.act=="notoken"){const c=GH();delete c.token;localStorage.gh_cfg=JSON.stringify(c);view()}
  else if(t.act=="logout"){sessionStorage.clear();location.reload()}});
 $("#file").onchange=async e=>{try{D=JSON.parse(await e.target.files[0].text());save();view()}catch{alert("Invalid JSON file.")}};
 gate();
