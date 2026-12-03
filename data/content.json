@@ -26,6 +26,17 @@
     }
   ],
   "competitions": [],
-  "learning": [],
-  "stories": []
+  "stories": [],
+  "studies": [
+    {
+      "course": "555 timer",
+      "code": "",
+      "semester": "",
+      "date": "",
+      "topics": "",
+      "notes": "The 555 Timer IC is a widely used integrated circuit designed to generate accurate time delays, pulses, and oscillating signals. It was introduced in 1971 by Hans R. Camenzind. The IC contains three 5 kΩ resistors, two comparators, an SR flip-flop, a discharge transistor, and an output driver.\n\nThe 555 Timer has eight pins and operates in three main modes: Monostable, Astable, and Bistable. It is commonly used in LED flashers, pulse generators, electronic alarms, time-delay circuits, PWM generation, and oscillator circuits.\n\nDue to its low cost, simple design, reliability, and versatility, the 555 Timer remains one of the most popular ICs in electronics.",
+      "link": "https://www.build-electronic-circuits.com/555-timer/",
+      "image": "images/studies-1796306780051-0.jpg"
+    }
+  ]
 }
