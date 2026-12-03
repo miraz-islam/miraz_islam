@@ -1,0 +1,63 @@
+const $=s=>document.querySelector(s),enc=new TextEncoder(),KEY="portfolio_draft",A=window.ADMIN||{};
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function hash(pw,salt){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(salt),iterations:250000},k,256))}
+const PROFILE=[["name","Full name"],["title","Title / affiliation"],["tagline","Tagline"],["about","About (blank line = new paragraph)","T"],["email","Email"],["github","GitHub URL (https://…)"],["linkedin","LinkedIn URL (https://…)"]];
+const SCHEMA={
+projects:{label:"Projects",f:[["title","Title"],["description","Description","t"],["tech","Technologies (comma separated)"],["link","Link (https://…)"],["date","Date","d"]]},
+certificates:{label:"Certificates",f:[["title","Certificate title"],["issuer","Issued by"],["date","Date","d"],["link","Certificate link (https://…)"]]},
+competitions:{label:"Competitions",f:[["title","Competition"],["organizer","Organizer"],["date","Date","d"],["result","Result / role"],["description","Description","t"]]},
+learning:{label:"Learning",f:[["topic","Topic"],["progress","Progress (0–100)","n"],["notes","Notes","t"]]},
+stories:{label:"Stories & Opinions",f:[["title","Title"],["category","Category","c"],["date","Date","d"],["body","Write here (blank line = new paragraph)","T"]]}};
+let D,tab="profile",edit=null;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+function gate(){
+ const g=$("#gate");
+ if(!A.hash){
+  g.innerHTML=`<div class="login"><h2>Set your admin password</h2><p class="meta">First-time setup. Choose a long, unique password (12+ characters).</p><form id="s"><label>New password</label><input type="password" id="p1" autocomplete="new-password"><label>Repeat password</label><input type="password" id="p2" autocomplete="new-password"><p><button>Generate</button></p></form><div id="out"></div></div>`;
+  $("#s").onsubmit=async e=>{e.preventDefault();const a=$("#p1").value;if(a.length<12||a!==$("#p2").value)return $("#out").innerHTML='<p class="meta">Passwords must match and be at least 12 characters.</p>';
+   const s=hex(crypto.getRandomValues(new Uint8Array(16)));
+   $("#out").innerHTML=`<p class="meta">Replace the contents of <b>assets/config.js</b> with this line, then commit and push:</p><textarea rows="4" readonly>window.ADMIN={salt:"${s}",hash:"${await hash(a,s)}"};</textarea>`};
+  return}
+ if(sessionStorage.ok)return start();
+ g.innerHTML=`<div class="login"><h2>Admin login</h2><form id="l"><label>Password</label><input type="password" id="pw" autocomplete="current-password"><p><button>Log in</button> <span id="err" class="meta"></span></p></form></div>`;
+ $("#l").onsubmit=async e=>{e.preventDefault();if(await hash($("#pw").value,A.salt)===A.hash){sessionStorage.ok=1;start()}else{await new Promise(r=>setTimeout(r,1500));$("#err").textContent="Incorrect password."}};
+}
+async function start(){
+ $("#gate").classList.add("hide");$("#app").classList.remove("hide");
+ const dr=localStorage.getItem(KEY);
+ D=dr?JSON.parse(dr):await (await fetch("data/content.json",{cache:"no-store"})).json();
+ D.profile=D.profile||{};for(const k in SCHEMA)D[k]=D[k]||[];
+ view();
+}
+function input([k,l,t],v){const val=esc(v??"");
+ const el=t=="t"||t=="T"?`<textarea name="${k}" rows="${t=="T"?12:4}">${val}</textarea>`
+ :t=="c"?`<select name="${k}">${["Story","Opinion","Observation"].map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select>`
+ :`<input name="${k}" value="${val}" type="${t=="d"?"date":t=="n"?"number":"text"}"${t=="n"?' min="0" max="100"':""}>`;
+ return `<label>${esc(l)}</label>${el}`}
+function view(){
+ const tabs=[["profile","Profile"],...Object.entries(SCHEMA).map(([k,v])=>[k,v.label])];
+ let h=`<div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${k==tab?"on":""}">${l}</button>`).join("")}</div>`;
+ if(tab=="profile"||edit!==null){
+  const P=tab=="profile",f=P?PROFILE:SCHEMA[tab].f,o=P?D.profile:(edit>=0?D[tab][edit]:{});
+  h+=`<form id="f">${f.map(x=>input(x,o[x[0]])).join("")}<p><button>Save</button> ${P?"":'<button type="button" class="alt" data-cancel>Cancel</button>'}</p></form>`;
+ }else{
+  const L=D[tab];h+=`<p><button data-add>+ Add new</button></p>`+(L.length?L.map((it,i)=>`<div class="row"><span>${esc(it.title||it.topic)}</span><span><button class="alt" data-edit="${i}">Edit</button> <button class="del" data-del="${i}">Delete</button></span></div>`).join(""):`<p class="empty">Nothing added yet.</p>`);
+ }
+ $("#panel").innerHTML=h;
+}
+document.addEventListener("submit",e=>{if(e.target.id!="f")return;e.preventDefault();
+ const o=Object.fromEntries(new FormData(e.target));if("progress"in o)o.progress=Math.max(0,Math.min(100,+o.progress||0));
+ if(tab=="profile")D.profile=o;else if(edit>=0)D[tab][edit]=o;else D[tab].push(o);
+ edit=null;save();view();alert("Saved to draft. Download content.json to publish.")});
+document.addEventListener("click",e=>{const t=e.target.dataset;
+ if(t.tab){tab=t.tab;edit=null;view()}
+ else if("add"in t){edit=-1;view()}else if(t.edit){edit=+t.edit;view()}else if("cancel"in t){edit=null;view()}
+ else if(t.del&&confirm("Delete this entry?")){D[tab].splice(+t.del,1);save();view()}
+ else if(t.act=="export"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="content.json";a.click()}
+ else if(t.act=="import")$("#file").click();
+ else if(t.act=="preview")window.open("index.html?preview=1");
+ else if(t.act=="discard"&&confirm("Discard the draft and reload the published content?")){localStorage.removeItem(KEY);start()}
+ else if(t.act=="logout"){sessionStorage.clear();location.reload()}});
+$("#file").onchange=async e=>{try{D=JSON.parse(await e.target.files[0].text());save();view()}catch{alert("Invalid JSON file.")}};
+gate();
