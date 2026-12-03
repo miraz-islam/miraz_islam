@@ -45,6 +45,16 @@
       "notes": "The 555 Timer IC is a widely used integrated circuit designed to generate accurate time delays, pulses, and oscillating signals. It was introduced in 1971 by Hans R. Camenzind. The IC contains three 5 kΩ resistors, two comparators, an SR flip-flop, a discharge transistor, and an output driver.\n\nThe 555 Timer has eight pins and operates in three main modes: Monostable, Astable, and Bistable. It is commonly used in LED flashers, pulse generators, electronic alarms, time-delay circuits, PWM generation, and oscillator circuits.\n\nDue to its low cost, simple design, reliability, and versatility, the 555 Timer remains one of the most popular ICs in electronics.",
       "link": "https://www.build-electronic-circuits.com/555-timer/",
       "image": "images/studies-1796306855059-0.jpg"
+    },
+    {
+      "course": "Digital Electronics I",
+      "code": "",
+      "semester": "2nd Year, 1st Semester",
+      "date": "",
+      "topics": "",
+      "notes": "Digital Electronics is a branch of electronics that deals with digital signals representing information in binary form (0 and 1). It operates using two logic levels: Logic HIGH (1) and Logic LOW (0).\n\nDigital electronics is based on logic gates such as AND, OR, NOT, NAND, NOR, XOR, and XNOR. These gates are the fundamental building blocks of digital circuits. The major components of digital electronics include combinational circuits (adders, subtractors, multiplexers, and decoders) and sequential circuits (flip-flops, registers, and counters).\n\nApplications: Digital electronics is widely used in computers, calculators, microprocessors, mobile phones, communication systems, robotics, and industrial automation.\n\nIn conclusion, digital electronics is the foundation of modern computing and digital technology.",
+      "link": "https://drive.google.com/file/d/14VBP_Vq5kr8VjW6D9_LCIPUluJ5LkKqE/view?usp=sharing",
+      "image": "images/studies-1796307491956-0.jpg"
     }
   ]
 }
