@@ -7,7 +7,7 @@ const SCHEMA={
 projects:{label:"Projects",f:[["title","Title"],["description","Description","t"],["tech","Technologies (comma separated)"],["link","Link (https://…)"],["date","Date","d"]]},
 certificates:{label:"Certificates",f:[["title","Certificate title"],["issuer","Issued by"],["date","Date","d"],["link","Certificate link (https://…)"],["image","Certificate picture","i"]]},
 competitions:{label:"Competitions",f:[["title","Competition"],["organizer","Organizer"],["date","Date","d"],["result","Result / role"],["description","Description","t"]]},
-learning:{label:"Learned Topics",f:[["topic","Topic"],["category","Category (for example Machine Learning)"],["date","Date learned","d"],["notes","What I learned","t"],["image","Picture (optional)","i"]]},
+studies:{label:"Learned Topics",f:[["course","Course / subject"],["code","Course code (optional)"],["semester","Semester or year (for example 3rd Year, 1st Semester)"],["date","Date","d"],["topics","Topics covered (one per line)","t"],["notes","What I learned (summary)","T"],["link","Notes or resource link (https://…)"],["image","Picture (optional)","i"]]},
 stories:{label:"Stories & Opinions",f:[["title","Title"],["category","Category","c"],["date","Date","d"],["body","Write here (blank line = new paragraph)","T"]]}};
 let D,tab="profile",edit=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{alert("Browser storage is full. Publish now to free space, or use smaller pictures.")}};
@@ -20,7 +20,7 @@ async function publish(){
  const api=`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/content.json`,h={Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"};
  try{
   let n=0;
-  for(const k of ["certificates","learning"])for(const it of D[k]){
+  for(const k of ["certificates","studies"])for(const it of D[k]){
    if(String(it.image||"").startsWith("data:")){
     const name=`images/${k}-${Date.now()}-${n++}.jpg`;
     const u=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${name}`,{method:"PUT",headers:h,body:JSON.stringify({message:"Add image",content:it.image.split(",")[1],branch:c.branch})});
@@ -51,7 +51,7 @@ async function start(){
  $("#gate").classList.add("hide");$("#app").classList.remove("hide");
  const dr=localStorage.getItem(KEY);
  D=dr?JSON.parse(dr):await (await fetch("data/content.json",{cache:"no-store"})).json();
- D.profile=D.profile||{};for(const k in SCHEMA)D[k]=D[k]||[];
+ delete D.learning;D.profile=D.profile||{};for(const k in SCHEMA)D[k]=D[k]||[];
  view();
 }
 function input([k,l,t],v){const val=esc(v??"");
@@ -70,7 +70,7 @@ function view(){
   const P=tab=="profile",f=P?PROFILE:SCHEMA[tab].f,o=P?D.profile:(edit>=0?D[tab][edit]:{});
   h+=`<form id="f">${f.map(x=>input(x,o[x[0]])).join("")}<p><button>Save</button> ${P?"":'<button type="button" class="alt" data-cancel>Cancel</button>'}</p></form>`;
  }else{
-  const L=D[tab];h+=`<p><button data-add>+ Add new</button></p>`+(L.length?L.map((it,i)=>`<div class="row"><span>${esc(it.title||it.topic)}</span><span><button class="alt" data-edit="${i}">Edit</button> <button class="del" data-del="${i}">Delete</button></span></div>`).join(""):`<p class="empty">Nothing added yet.</p>`);
+  const L=D[tab];h+=`<p><button data-add>+ Add new</button></p>`+(L.length?L.map((it,i)=>`<div class="row"><span>${esc(it.title||it.course)}</span><span><button class="alt" data-edit="${i}">Edit</button> <button class="del" data-del="${i}">Delete</button></span></div>`).join(""):`<p class="empty">Nothing added yet.</p>`);
  }
  $("#panel").innerHTML=h;
 }
