@@ -7,7 +7,7 @@ const SCHEMA={
 projects:{label:"Projects",f:[["title","Title"],["description","Description","t"],["tech","Technologies (comma separated)"],["link","Link (https://…)"],["date","Date","d"]]},
 certificates:{label:"Certificates",f:[["title","Certificate title"],["issuer","Issued by"],["date","Date","d"],["link","Certificate link (https://…)"],["image","Certificate picture","i"]]},
 competitions:{label:"Competitions",f:[["title","Competition"],["organizer","Organizer"],["date","Date","d"],["result","Result / role"],["description","Description","t"]]},
-learning:{label:"Learning",f:[["topic","Topic"],["progress","Progress (0–100)","n"],["notes","Notes","t"],["image","Picture (optional)","i"]]},
+learning:{label:"Learned Topics",f:[["topic","Topic"],["category","Category (for example Machine Learning)"],["date","Date learned","d"],["notes","What I learned","t"],["image","Picture (optional)","i"]]},
 stories:{label:"Stories & Opinions",f:[["title","Title"],["category","Category","c"],["date","Date","d"],["body","Write here (blank line = new paragraph)","T"]]}};
 let D,tab="profile",edit=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{alert("Browser storage is full. Publish now to free space, or use smaller pictures.")}};
