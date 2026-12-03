@@ -8,7 +8,15 @@
     "github": "",
     "linkedin": " www.linkedin.com/in/nahidul-islam-miraz-eee"
   },
-  "projects": [],
+  "projects": [
+    {
+      "title": "Cancer Detection using CNN model",
+      "description": "This project uses a Convolutional Neural Network (CNN) to classify brain MRI images and detect whether a tumor is present or not. It is designed as a medical image classification system using deep learning.\n\n",
+      "tech": "CNN, Tensorflow",
+      "link": "https://github.com/miraz-islam/CancerDetectionRepo_",
+      "date": ""
+    }
+  ],
   "certificates": [
     {
       "title": "Python Basics",
