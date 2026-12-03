@@ -1,6 +1,38 @@
-{"profile":{"name":"Miraz","title":"Electrical & Electronic Engineering · RUET","tagline":"Biomedical signal processing, deep learning and embedded AI.","about":"I am an Electrical and Electronic Engineering student at Rajshahi University of Engineering & Technology (RUET), Bangladesh. My work focuses on biomedical signal processing and deep learning, with hands-on experience in embedded systems.\n\nEdit this text from the admin panel.","email":"","github":"","linkedin":""},
-"projects":[
-{"title":"MSHANet","description":"Multi-scale hybrid attention network for motor imagery EEG decoding.","tech":"Deep Learning, EEG, TensorFlow","link":"","date":"2026-09-01"},
-{"title":"Potato Leaf Doctor","description":"Potato leaf disease classifier running as an int8 TFLite model on an ESP32-S3 with a live web interface.","tech":"ESP32-S3, TFLite, PlatformIO","link":"","date":"2026-11-01"},
-{"title":"Smart Attendance System","description":"RFID-based student attendance system with LCD feedback and Excel records.","tech":"ESP32, RC522, I2C LCD","link":"","date":"2026-11-01"}],
-"certificates":[],"competitions":[],"learning":[],"stories":[]}
+{
+  "profile": {
+    "name": "Miraz",
+    "title": "Electrical & Electronic Engineering · RUET",
+    "tagline": "Biomedical signal processing, deep learning and embedded AI.",
+    "about": "I am an Electrical and Electronic Engineering student at Rajshahi University of Engineering & Technology (RUET).",
+    "email": "nahidulmiraz@gmail.com",
+    "github": "rtwtw",
+    "linkedin": " www.linkedin.com/in/nahidul-islam-miraz-eee"
+  },
+  "projects": [
+    {
+      "title": "MSHANet",
+      "description": "Multi-scale hybrid attention network for motor imagery EEG decoding.",
+      "tech": "Deep Learning, EEG, TensorFlow",
+      "link": "",
+      "date": "2026-09-01"
+    },
+    {
+      "title": "Potato Leaf Doctor",
+      "description": "Potato leaf disease classifier running as an int8 TFLite model on an ESP32-S3 with a live web interface.",
+      "tech": "ESP32-S3, TFLite, PlatformIO",
+      "link": "",
+      "date": "2026-11-01"
+    },
+    {
+      "title": "Smart Attendance System",
+      "description": "RFID-based student attendance system with LCD feedback and Excel records.",
+      "tech": "ESP32, RC522, I2C LCD",
+      "link": "",
+      "date": "2026-11-01"
+    }
+  ],
+  "certificates": [],
+  "competitions": [],
+  "learning": [],
+  "stories": []
+}
