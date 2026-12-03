@@ -8,29 +8,7 @@
     "github": "",
     "linkedin": " www.linkedin.com/in/nahidul-islam-miraz-eee"
   },
-  "projects": [
-    {
-      "title": "MSHANet",
-      "description": "Multi-scale hybrid attention network for motor imagery EEG decoding.",
-      "tech": "Deep Learning, EEG, TensorFlow",
-      "link": "",
-      "date": "2026-09-01"
-    },
-    {
-      "title": "Potato Leaf Doctor",
-      "description": "Potato leaf disease classifier running as an int8 TFLite model on an ESP32-S3 with a live web interface.",
-      "tech": "ESP32-S3, TFLite, PlatformIO",
-      "link": "",
-      "date": "2026-11-01"
-    },
-    {
-      "title": "Smart Attendance System",
-      "description": "RFID-based student attendance system with LCD feedback and Excel records.",
-      "tech": "ESP32, RC522, I2C LCD",
-      "link": "",
-      "date": "2026-11-01"
-    }
-  ],
+  "projects": [],
   "certificates": [],
   "competitions": [],
   "learning": [],
