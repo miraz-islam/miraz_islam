@@ -9,7 +9,14 @@
     "linkedin": " www.linkedin.com/in/nahidul-islam-miraz-eee"
   },
   "projects": [],
-  "certificates": [],
+  "certificates": [
+    {
+      "title": "Python Basics",
+      "issuer": "University of MICHIGAN",
+      "date": "2025-03-29",
+      "link": "https://coursera.org/share/9ff9195f9758a8baa9af3cc255230a44"
+    }
+  ],
   "competitions": [],
   "learning": [],
   "stories": []
