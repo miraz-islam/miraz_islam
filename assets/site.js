@@ -2,6 +2,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],RM=
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const url=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
 const link=(u,l)=>url(u)?`<a href="${url(u)}" target="_blank" rel="noopener">${l}</a> `:"";
+const im=u=>/^(images\/|data:image\/|https?:\/\/)/i.test(u||"")?esc(u):"";
 const paras=t=>String(t||"").split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("");
 const dt=(d,o)=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("en-GB",o)};
 const fmt=d=>dt(d,{year:"numeric",month:"short",day:"numeric"}),ym=d=>dt(d,{year:"numeric",month:"short"});
@@ -37,10 +38,10 @@ function render(d){
  const chips=tags.length>1?`<div class="chips"><button class="chip on" data-f="">All</button>${tags.map(t=>`<button class="chip" data-f="${esc(t.toLowerCase())}">${esc(t)}</button>`).join("")}</div>`:"";
  sec("projects","Projects",P,x=>`<article class="proj" data-t="${esc(tg(x).join("|").toLowerCase())}"><h3>${esc(x.title)}</h3><div class="meta">${fmt(x.date)}</div><p>${esc(x.description)}</p>${tg(x).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}<p>${link(x.link,"View project")}</p></article>`,chips);
  $("#projects").onclick=e=>{const f=e.target.dataset.f;if(f==null)return;$$("#projects .chip").forEach(b=>b.classList.toggle("on",b===e.target));$$("#projects .proj").forEach(c=>c.hidden=!!f&&!(c.dataset.t||"").split("|").includes(f))};
- const tl=(id,title,items,sub)=>sec(id,title,items,x=>`<div class="it"><time>${ym(x.date)}</time><div><h3>${esc(x.title)}</h3><div class="meta">${esc(x[sub])}</div>${x.result?`<span class="tag">${esc(x.result)}</span>`:""}${x.description?`<p>${esc(x.description)}</p>`:""}<p>${link(x.link,"View certificate")}</p></div></div>`,"","tl");
+ const tl=(id,title,items,sub)=>sec(id,title,items,x=>`<div class="it"><time>${ym(x.date)}</time><div><h3>${esc(x.title)}</h3><div class="meta">${esc(x[sub])}</div>${x.result?`<span class="tag">${esc(x.result)}</span>`:""}${x.description?`<p>${esc(x.description)}</p>`:""}${im(x.image)?`<img class="th" src="${im(x.image)}" alt="${esc(x.title)}" loading="lazy">`:""}<p>${link(x.link,"View certificate")}</p></div></div>`,"","tl");
  tl("certificates","Certificates",by(d.certificates),"issuer");
  tl("competitions","Competitions",by(d.competitions),"organizer");
- sec("learning","Learning progress",d.learning||[],x=>{const n=Math.max(0,Math.min(100,+x.progress||0));return `<div class="lr" style="--w:${n}%"><div class="top"><span>${esc(x.topic)}</span><span>${n}%</span></div><div class="bar"><i></i></div><div class="meta">${esc(x.notes)}</div></div>`},"","lrs");
+ sec("learning","Learning progress",d.learning||[],x=>{const n=Math.max(0,Math.min(100,+x.progress||0));return `<div class="lr" style="--w:${n}%"><div class="top"><span>${esc(x.topic)}</span><span>${n}%</span></div><div class="bar"><i></i></div><div class="meta">${esc(x.notes)}</div>${im(x.image)?`<img class="th" src="${im(x.image)}" alt="${esc(x.topic)}" loading="lazy">`:""}</div>`},"","lrs");
  sec("stories","Stories and reflections",S,(x,i)=>`<button class="st" data-i="${i}"><span class="meta">${esc(x.category)}, ${fmt(x.date)}</span><h3>${esc(x.title)}</h3><p>${esc(String(x.body||"").slice(0,180))}…</p></button>`,"","stl");
  $("#stories").onclick=e=>{const b=e.target.closest(".st");if(!b)return;const x=S[b.dataset.i];$("#dbody").innerHTML=`<span class="tag">${esc(x.category)}</span><h2>${esc(x.title)}</h2><div class="meta">${fmt(x.date)}, ${esc(p.name)}</div><hr>${paras(x.body)}`;$("#dlg").showModal()};
  $("#foot").textContent=`© ${new Date().getFullYear()} ${p.name||""}`;
@@ -52,3 +53,4 @@ function render(d){
 }
 addEventListener("scroll",()=>{$("#prog").style.width=scrollY/(document.documentElement.scrollHeight-innerHeight)*100+"%"},{passive:true});
 $("#theme").onclick=()=>{const r=document.documentElement,n=r.dataset.theme=="dark"?"light":"dark";r.dataset.theme=n;try{localStorage.theme=n}catch{}};
+document.addEventListener("click",e=>{const i=e.target.closest("img.th");if(!i)return;$("#dbody").innerHTML=`<img src="${i.src}" alt="${esc(i.alt)}" style="max-width:100%;height:auto"><p class="meta">${esc(i.alt)}</p>`;$("#dlg").showModal()});

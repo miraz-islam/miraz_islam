@@ -5,12 +5,12 @@ async function hash(pw,salt){const k=await crypto.subtle.importKey("raw",enc.enc
 const PROFILE=[["name","Full name"],["title","Title / affiliation"],["tagline","Tagline"],["about","About (blank line = new paragraph)","T"],["email","Email"],["github","GitHub URL (https://…)"],["linkedin","LinkedIn URL (https://…)"]];
 const SCHEMA={
 projects:{label:"Projects",f:[["title","Title"],["description","Description","t"],["tech","Technologies (comma separated)"],["link","Link (https://…)"],["date","Date","d"]]},
-certificates:{label:"Certificates",f:[["title","Certificate title"],["issuer","Issued by"],["date","Date","d"],["link","Certificate link (https://…)"]]},
+certificates:{label:"Certificates",f:[["title","Certificate title"],["issuer","Issued by"],["date","Date","d"],["link","Certificate link (https://…)"],["image","Certificate picture","i"]]},
 competitions:{label:"Competitions",f:[["title","Competition"],["organizer","Organizer"],["date","Date","d"],["result","Result / role"],["description","Description","t"]]},
-learning:{label:"Learning",f:[["topic","Topic"],["progress","Progress (0–100)","n"],["notes","Notes","t"]]},
+learning:{label:"Learning",f:[["topic","Topic"],["progress","Progress (0–100)","n"],["notes","Notes","t"],["image","Picture (optional)","i"]]},
 stories:{label:"Stories & Opinions",f:[["title","Title"],["category","Category","c"],["date","Date","d"],["body","Write here (blank line = new paragraph)","T"]]}};
 let D,tab="profile",edit=null;
-const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{alert("Browser storage is full. Publish now to free space, or use smaller pictures.")}};
 const GH=()=>{try{return JSON.parse(localStorage.gh_cfg||"{}")}catch{return{}}};
 const guess=()=>{const o=location.hostname.split(".")[0],p=location.pathname.split("/")[1];return{owner:o,repo:p&&!p.includes(".")?p:o+".github.io",branch:"main"}};
 async function publish(){
@@ -19,6 +19,14 @@ async function publish(){
  if(!c.token)return alert("Add your GitHub access token in the Publish tab first.");
  const api=`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/content.json`,h={Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"};
  try{
+  let n=0;
+  for(const k of ["certificates","learning"])for(const it of D[k]){
+   if(String(it.image||"").startsWith("data:")){
+    const name=`images/${k}-${Date.now()}-${n++}.jpg`;
+    const u=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${name}`,{method:"PUT",headers:h,body:JSON.stringify({message:"Add image",content:it.image.split(",")[1],branch:c.branch})});
+    if(!u.ok)throw new Error("Picture upload failed ("+u.status+"). Check the token permissions.");
+    it.image=name;save();
+   }}
   const r=await fetch(api+"?ref="+encodeURIComponent(c.branch),{headers:h,cache:"no-store"});
   if(!r.ok&&r.status!=404)throw new Error("Could not read the repository ("+r.status+"). Check the username, repository, branch and token.");
   const sha=r.ok?(await r.json()).sha:undefined;
@@ -48,6 +56,7 @@ async function start(){
 }
 function input([k,l,t],v){const val=esc(v??"");
  const el=t=="t"||t=="T"?`<textarea name="${k}" rows="${t=="T"?12:4}">${val}</textarea>`
+ :t=="i"?`<input type="file" accept="image/*" data-img><input type="hidden" name="${k}" value="${val}"><img src="${val}" alt="" style="max-width:220px;display:block;margin-top:8px"${v?"":" hidden"}><button type="button" class="alt" data-rmimg style="margin-top:8px">Remove picture</button>`
  :t=="c"?`<select name="${k}">${["Story","Opinion","Observation"].map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select>`
  :`<input name="${k}" value="${val}" type="${t=="d"?"date":t=="n"?"number":"text"}"${t=="n"?' min="0" max="100"':""}>`;
  return `<label>${esc(l)}</label>${el}`}
@@ -78,8 +87,14 @@ document.addEventListener("click",e=>{const t=e.target.dataset;
  else if(t.act=="import")$("#file").click();
  else if(t.act=="preview")window.open("index.html?preview=1");
  else if(t.act=="discard"&&confirm("Discard the draft and reload the published content?")){localStorage.removeItem(KEY);start()}
+ else if("rmimg"in t){const p=e.target.previousElementSibling;p.previousElementSibling.value="";p.hidden=true;p.removeAttribute("src")}
  else if(t.act=="publish")publish();
  else if(t.act=="notoken"){const c=GH();delete c.token;localStorage.gh_cfg=JSON.stringify(c);view()}
  else if(t.act=="logout"){sessionStorage.clear();location.reload()}});
 $("#file").onchange=async e=>{try{D=JSON.parse(await e.target.files[0].text());save();view()}catch{alert("Invalid JSON file.")}};
+
+
+function shrink(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};im.onerror=no;im.src=URL.createObjectURL(f)})}
+document.addEventListener("change",async e=>{if(!e.target.matches("[data-img]")||!e.target.files[0])return;
+ try{const u=await shrink(e.target.files[0]),h=e.target.nextElementSibling,p=h.nextElementSibling;h.value=u;p.src=u;p.hidden=false}catch{alert("This picture could not be read. Try a JPG or PNG file.")}});
 gate();
