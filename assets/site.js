@@ -31,7 +31,7 @@ function render(d){
  const p=d.profile||{},P=by(d.projects),S=by(d.stories);
  document.title=(p.name||"Portfolio")+" — Portfolio";
  $("#brand").textContent=p.name||"Portfolio";
- $("#hero").innerHTML=`<h1>${esc(p.name)}</h1><p class="sub">${esc(p.title)}</p><p class="lead">${esc(p.tagline)}</p><p><a class="btn" href="#projects">View projects</a><a class="btn alt" href="#about">About me</a></p>`;
+ $("#hero").classList.toggle("hasme",!!im(p.image));$("#hero").innerHTML=`${im(p.image)?`<img class="me" src="${im(p.image)}" alt="${esc(p.name)}">`:""}<h1>${esc(p.name)}</h1><p class="sub">${esc(p.title)}</p><p class="lead">${esc(p.tagline)}</p><p><a class="btn" href="#projects">View projects</a><a class="btn alt" href="#about">About me</a></p>`;
  [...$("#hero").children].forEach((el,i)=>el.style.animationDelay=i*.12+"s");
  wave($("#cv"));
  $("#about").innerHTML=`<div class="wrap"><h2>About</h2>${paras(p.about)}<p>${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a> `:""}${link(p.github,"GitHub")}${link(p.linkedin,"LinkedIn")}</p></div>`;

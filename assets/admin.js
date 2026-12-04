@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),enc=new TextEncoder(),KEY="portfolio_draft"
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function hash(pw,salt){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(salt),iterations:250000},k,256))}
-const PROFILE=[["name","Full name"],["title","Title / affiliation"],["tagline","Tagline"],["about","About (blank line = new paragraph)","T"],["email","Email"],["github","GitHub URL (https://…)"],["linkedin","LinkedIn URL (https://…)"]];
+const PROFILE=[["image","Profile picture","i"],["name","Full name"],["title","Title / affiliation"],["tagline","Tagline"],["about","About (blank line = new paragraph)","T"],["email","Email"],["github","GitHub URL (https://…)"],["linkedin","LinkedIn URL (https://…)"]];
 const SCHEMA={
 projects:{label:"Projects",f:[["title","Title"],["description","Description","t"],["tech","Technologies (comma separated)"],["link","Link (https://…)"],["date","Date","d"]]},
 certificates:{label:"Certificates",f:[["title","Certificate title"],["issuer","Issued by"],["date","Date","d"],["link","Certificate link (https://…)"],["image","Certificate picture","i"]]},
@@ -20,7 +20,7 @@ async function publish(){
  const api=`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/content.json`,h={Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"};
  try{
   let n=0;
-  for(const k of ["certificates","studies"])for(const it of D[k]){
+  for(const [k,it] of [["profile",D.profile],...D.certificates.map(x=>["certificates",x]),...D.studies.map(x=>["studies",x])]){
    if(String(it.image||"").startsWith("data:")){
     const name=`images/${k}-${Date.now()}-${n++}.jpg`;
     const u=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${name}`,{method:"PUT",headers:h,body:JSON.stringify({message:"Add image",content:it.image.split(",")[1],branch:c.branch})});
