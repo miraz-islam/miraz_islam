@@ -55,7 +55,7 @@ async function start(){
  view();
 }
 function input([k,l,t],v){const val=esc(v??"");
- const el=t=="t"||t=="T"?`<textarea name="${k}" rows="${t=="T"?12:4}">${val}</textarea>`
+ const el=t=="t"||t=="T"?`<div class="tb"><button type="button" class="alt sm" data-fmt="**">Bold</button><button type="button" class="alt sm" data-fmt="*">Italic</button><span class="meta">Select text, then click</span></div><textarea name="${k}" rows="${t=="T"?12:4}">${val}</textarea>`
  :t=="i"?`<input type="file" accept="image/*" data-img><input type="hidden" name="${k}" value="${val}"><img src="${val}" alt="" style="max-width:220px;display:block;margin-top:8px"${v?"":" hidden"}><button type="button" class="alt" data-rmimg style="margin-top:8px">Remove picture</button>`
  :t=="c"?`<select name="${k}">${["Story","Opinion","Observation"].map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select>`
  :`<input name="${k}" value="${val}" type="${t=="d"?"date":t=="n"?"number":"text"}"${t=="n"?' min="0" max="100"':""}>`;
@@ -87,6 +87,7 @@ document.addEventListener("click",e=>{const t=e.target.dataset;
  else if(t.act=="import")$("#file").click();
  else if(t.act=="preview")window.open("index.html?preview=1");
  else if(t.act=="discard"&&confirm("Discard the draft and reload the published content?")){localStorage.removeItem(KEY);start()}
+ else if(t.fmt){const ta=e.target.closest(".tb").nextElementSibling,m=t.fmt,s=ta.selectionStart,f=ta.selectionEnd;ta.value=ta.value.slice(0,s)+m+ta.value.slice(s,f)+m+ta.value.slice(f);ta.focus();ta.setSelectionRange(s+m.length,f+m.length)}
  else if("rmimg"in t){const p=e.target.previousElementSibling;p.previousElementSibling.value="";p.hidden=true;p.removeAttribute("src")}
  else if(t.act=="publish")publish();
  else if(t.act=="notoken"){const c=GH();delete c.token;localStorage.gh_cfg=JSON.stringify(c);view()}
