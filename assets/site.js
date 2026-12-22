@@ -51,19 +51,53 @@ function render(d){
   semesters.get(semester).push(course);
  }
  const courses=[...semesters.values()].flat();
- sec("learning","Learned topics",courses,x=>{
+ const courseInfo=(x,full=false)=>{
   const topics=String(x.topics||"").split(/\n/).map(t=>t.trim()).filter(Boolean);
-  const resource=link(x.link,"Notes and resources");
-  return `<article class="proj" style="min-width:0;overflow-wrap:anywhere">
-   <div class="meta" style="color:var(--accent);font-weight:600;margin-bottom:8px">${esc(x.semester||"Other")}</div>
-   <h3>${esc(x.course)}</h3>
+  const title=full?"h2":"h3";
+  return `<div class="meta" style="color:var(--accent);font-weight:600;margin-bottom:6px">${esc(x.semester||"Other")}</div>
+   <${title}>${esc(x.course)}</${title}>
    <div class="meta">${x.code?`<span class="tag">${esc(x.code)}</span> `:""}${fmt(x.date)}</div>
    ${topics.length?`<ul class="tp" style="display:flex;flex-wrap:wrap;list-style:none;padding:0">${topics.map(t=>`<li class="tag" style="font-size:.88rem">${ri(t)}</li>`).join("")}</ul>`:""}
    ${paras(x.notes)}
-   ${im(x.image)?`<img class="th" src="${im(x.image)}" alt="${esc(x.course)}" loading="lazy">`:""}
-   ${resource?`<p>${resource}</p>`:""}
-  </article>`;
- },"","rail");
+   ${full&&im(x.image)?`<img src="${im(x.image)}" alt="${esc(x.course)}" style="display:block;max-width:100%;height:auto;margin:1rem auto">`:""}`;
+ };
+ sec("learning","Learned topics",courses,(x,i)=>`
+  <article class="proj" style="display:flex;flex-direction:column;min-width:0;height:20rem;overflow-wrap:anywhere">
+   <div class="course-preview" style="flex:1;min-height:0;overflow:hidden">
+    <div>
+     ${im(x.image)?`<img class="th" src="${im(x.image)}" alt="${esc(x.course)}" loading="lazy" style="float:right;width:3.5rem;height:3.5rem;margin:0 0 6px 10px;object-fit:cover">`:""}
+     ${courseInfo(x)}
+    </div>
+   </div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:.85rem">
+    <button class="alt sm" type="button" data-course="${i}" aria-haspopup="dialog" aria-label="See more about ${esc(x.course)}">See more</button>
+    ${link(x.link,"Resources ↗")}
+   </div>
+  </article>`,"","rail");
+
+ // Fade only previews that overflow, including after a resize or font change.
+ const fadePreview=box=>{
+  box.style.maskImage=box.scrollHeight>box.clientHeight+1
+   ?"linear-gradient(black calc(100% - 2rem), transparent)":"none";
+ };
+ const observer=new ResizeObserver(entries=>{
+  for(const {target} of entries)fadePreview(target.closest(".course-preview"));
+ });
+ $$("#learning .course-preview").forEach(box=>{
+  observer.observe(box);
+  observer.observe(box.firstElementChild);
+ });
+ $("#learning").onclick=e=>{
+  const button=e.target.closest("[data-course]");
+  if(!button)return;
+  const x=courses[button.dataset.course],dialog=$("#dlg");
+  const resource=link(x.link,"Notes and resources");
+  $("#dbody").innerHTML=`<div style="overflow-wrap:anywhere">${courseInfo(x,true)}${resource?`<p>${resource}</p>`:""}</div>`;
+  dialog.setAttribute("aria-label",x.course||"Course details");
+  dialog.addEventListener("close",()=>dialog.removeAttribute("aria-label"),{once:true});
+  dialog.showModal();
+  dialog.scrollTop=0;
+ };
  sec("stories","Stories and reflections",S,(x,i)=>`<button class="st" data-i="${i}"><span class="meta">${esc(x.category)}, ${fmt(x.date)}</span><h3>${esc(x.title)}</h3><p>${esc(String(x.body||"").replace(/\*+/g,"").slice(0,180))}…</p></button>`,"","stl");
  $("#stories").onclick=e=>{const b=e.target.closest(".st");if(!b)return;const x=S[b.dataset.i];$("#dbody").innerHTML=`<span class="tag">${esc(x.category)}</span><h2>${esc(x.title)}</h2><div class="meta">${fmt(x.date)}, ${esc(p.name)}</div><hr>${paras(x.body)}`;$("#dlg").showModal()};
  $("#foot").textContent=`© ${new Date().getFullYear()} ${p.name||""}`;
@@ -95,7 +129,7 @@ function initRail(r){
  t.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=0}},true);
  if(RM)return;
  let p=0;
- setInterval(()=>{const b=r.getBoundingClientRect();if(p||document.hidden||b.bottom<0||b.top>innerHeight||t.scrollWidth<=t.clientWidth+8)return;t.scrollLeft+t.clientWidth>=t.scrollWidth-4?t.scrollTo({left:0}):t.scrollBy({left:step()})},4500);
+ setInterval(()=>{const b=r.getBoundingClientRect();if(p||document.hidden||(learning&&$("#dlg").open)||b.bottom<0||b.top>innerHeight||t.scrollWidth<=t.clientWidth+8)return;t.scrollLeft+t.clientWidth>=t.scrollWidth-4?t.scrollTo({left:0}):t.scrollBy({left:step()})},4500);
  ["mouseenter","focusin","touchstart"].forEach(n=>r.addEventListener(n,()=>p=1,{passive:true}));
  ["mouseleave","focusout"].forEach(n=>r.addEventListener(n,()=>p=0));
  r.addEventListener("touchend",()=>setTimeout(()=>p=0,6000),{passive:true});
