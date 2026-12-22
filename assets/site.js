@@ -43,8 +43,27 @@ function render(d){
  const tl=(id,title,items,sub)=>sec(id,title,items,x=>`<article class="proj"><h3>${esc(x.title)}</h3><div class="meta">${esc(x[sub])}</div><div class="meta">${ym(x.date)}</div>${x.result?`<span class="tag">${esc(x.result)}</span>`:""}${x.description?`<p>${ri(x.description)}</p>`:""}${im(x.image)?`<img class="th" src="${im(x.image)}" alt="${esc(x.title)}" loading="lazy">`:""}<p>${link(x.link,"View certificate")}</p></article>`,"","rail");
  tl("certificates","Certificates",by(d.certificates),"issuer");
  tl("competitions","Competitions",by(d.competitions),"organizer");
- const St=by(d.studies),G={};St.forEach(x=>(G[x.semester||"Other"]??=[]).push(x));
- $("#learning").innerHTML=`<div class="wrap"><h2>Learned topics</h2>`+(St.length?Object.entries(G).map(([s,a])=>`<h3 class="sem">${esc(s)}</h3>${rail(a.map(x=>`<article class="proj">${x.code?`<span class="tag">${esc(x.code)}</span>`:""}<h3>${esc(x.course)}</h3><div class="meta">${fmt(x.date)}</div>${x.topics?`<ul class="tp">${String(x.topics).split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>`<li>${ri(l)}</li>`).join("")}</ul>`:""}${x.notes?paras(x.notes):""}${im(x.image)?`<img class="th" src="${im(x.image)}" alt="${esc(x.course)}" loading="lazy">`:""}<p>${link(x.link,"Notes and resources")}</p></article>`).join("")) }`).join(""):`<p class="empty">Content will be added soon.</p>`)+`</div>`;
+ // Keep courses from the same semester together in one horizontal row.
+ const semesters=new Map();
+ for(const course of by(d.studies)){
+  const semester=course.semester||"Other";
+  if(!semesters.has(semester))semesters.set(semester,[]);
+  semesters.get(semester).push(course);
+ }
+ const courses=[...semesters.values()].flat();
+ sec("learning","Learned topics",courses,x=>{
+  const topics=String(x.topics||"").split(/\n/).map(t=>t.trim()).filter(Boolean);
+  const resource=link(x.link,"Notes and resources");
+  return `<article class="proj" style="min-width:0;overflow-wrap:anywhere">
+   <div class="meta" style="color:var(--accent);font-weight:600;margin-bottom:8px">${esc(x.semester||"Other")}</div>
+   <h3>${esc(x.course)}</h3>
+   <div class="meta">${x.code?`<span class="tag">${esc(x.code)}</span> `:""}${fmt(x.date)}</div>
+   ${topics.length?`<ul class="tp" style="display:flex;flex-wrap:wrap;list-style:none;padding:0">${topics.map(t=>`<li class="tag" style="font-size:.88rem">${ri(t)}</li>`).join("")}</ul>`:""}
+   ${paras(x.notes)}
+   ${im(x.image)?`<img class="th" src="${im(x.image)}" alt="${esc(x.course)}" loading="lazy">`:""}
+   ${resource?`<p>${resource}</p>`:""}
+  </article>`;
+ },"","rail");
  sec("stories","Stories and reflections",S,(x,i)=>`<button class="st" data-i="${i}"><span class="meta">${esc(x.category)}, ${fmt(x.date)}</span><h3>${esc(x.title)}</h3><p>${esc(String(x.body||"").replace(/\*+/g,"").slice(0,180))}…</p></button>`,"","stl");
  $("#stories").onclick=e=>{const b=e.target.closest(".st");if(!b)return;const x=S[b.dataset.i];$("#dbody").innerHTML=`<span class="tag">${esc(x.category)}</span><h2>${esc(x.title)}</h2><div class="meta">${fmt(x.date)}, ${esc(p.name)}</div><hr>${paras(x.body)}`;$("#dlg").showModal()};
  $("#foot").textContent=`© ${new Date().getFullYear()} ${p.name||""}`;
@@ -60,7 +79,12 @@ $("#theme").onclick=()=>{const r=document.documentElement,n=r.dataset.theme=="da
 document.addEventListener("click",e=>{const i=e.target.closest("img.th");if(!i)return;$("#dbody").innerHTML=`<img src="${i.src}" alt="${esc(i.alt)}" style="max-width:100%;height:auto"><p class="meta">${esc(i.alt)}</p>`;$("#dlg").showModal()});
 
 function initRail(r){
- const t=r.querySelector(".trk"),pv=r.querySelector(".prev"),nx=r.querySelector(".next"),step=()=>t.clientWidth*.8;
+ const t=r.querySelector(".trk"),pv=r.querySelector(".prev"),nx=r.querySelector(".next");
+ const learning=r.closest("#learning");
+ if(learning)t.style.scrollPaddingInline=getComputedStyle(t).paddingLeft;
+ const step=()=>learning&&t.children.length>1
+  ?t.children[1].offsetLeft-t.children[0].offsetLeft
+  :t.clientWidth*.8;
  const upd=()=>{pv.disabled=t.scrollLeft<4;nx.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};
  pv.onclick=()=>t.scrollBy({left:-step()});nx.onclick=()=>t.scrollBy({left:step()});
  t.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);upd();
